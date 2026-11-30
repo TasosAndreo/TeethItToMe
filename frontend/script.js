@@ -22,6 +22,12 @@ const clearButton = document.getElementById("clearButton");
 const recordingsList = document.getElementById("recordingsList");
 const saveTranscriptButton = document.getElementById("saveTranscriptButton");
 const saveStatus = document.getElementById("saveStatus");
+// Clinical report elements
+const patientName = document.getElementById("patientName");
+const dateOfBirth = document.getElementById("dateOfBirth");
+const examinationDate = document.getElementById("examinationDate");
+const generateReportButton = document.getElementById("generateReportButton");
+const reportStatus = document.getElementById("reportStatus");
 const API_URL = "http://127.0.0.1:8000";
 
 // LOAD RECORDINGS
@@ -517,6 +523,83 @@ saveTranscriptButton.addEventListener("click", async () => {
 
     } finally {
         saveTranscriptButton.disabled = false;
+    }
+});
+
+// Generate clinical report
+generateReportButton.addEventListener("click", async () => {
+
+    // Collect the information from the form.
+    const reportData = {
+        patient_name: patientName.value.trim(),
+        date_of_birth: dateOfBirth.value,
+        examination_date: examinationDate.value,
+        clinical_findings: transcription.value.trim()
+    };
+
+    // Validate the required information.
+    if (!reportData.patient_name) {
+        reportStatus.textContent =
+            "Παρακαλώ συμπληρώστε το ονοματεπώνυμο του ασθενούς.";
+        return;
+    }
+
+    if (!reportData.clinical_findings) {
+        reportStatus.textContent =
+            "Δεν υπάρχει κείμενο μεταγραφής για την αναφορά.";
+        return;
+    }
+
+    // Prevent multiple clicks while generating the PDF.
+    generateReportButton.disabled = true;
+    reportStatus.textContent = "Δημιουργία PDF...";
+
+    try {
+
+        // Send the report data to FastAPI.
+        const response = await fetch(`${API_URL}/generate-report`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(reportData)
+        });
+
+        if (!response.ok) {
+            throw new Error(`Server error: ${response.status}`);
+        }
+
+        // Receive the PDF as binary data.
+        const pdfBlob = await response.blob();
+
+        // Create a temporary download link.
+        const downloadUrl = URL.createObjectURL(pdfBlob);
+
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = "clinical_report.pdf";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        // Release the temporary URL after the download starts.
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+
+        reportStatus.textContent = "Η αναφορά δημιουργήθηκε επιτυχώς.";
+
+    } catch (error) {
+
+        console.error("Could not generate PDF:", error);
+
+        reportStatus.textContent =
+            `Σφάλμα κατά τη δημιουργία PDF: ${error.message}`;
+
+    } finally {
+
+        // Re-enable the button regardless of the outcome.
+        generateReportButton.disabled = false;
+
     }
 });
 
