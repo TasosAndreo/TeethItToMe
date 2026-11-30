@@ -341,6 +341,15 @@ footer {
     font-size: 15px;
 }
 
+.form-group select {
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 15px;
+    background: white;
+    cursor: pointer;
+}
+
 .generate-report-button {
     padding: 14px;
     border: none;

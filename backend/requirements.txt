@@ -2,3 +2,5 @@ fastapi
 uvicorn[standard]
 faster-whisper
 python-multipart
+reportlab
+av==14.0.1

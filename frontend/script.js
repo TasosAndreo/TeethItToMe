@@ -22,6 +22,7 @@ const clearButton = document.getElementById("clearButton");
 const recordingsList = document.getElementById("recordingsList");
 const saveTranscriptButton = document.getElementById("saveTranscriptButton");
 const saveStatus = document.getElementById("saveStatus");
+const practiceLocation = document.getElementById("practiceLocation");
 // Clinical report elements
 const patientName = document.getElementById("patientName");
 const dateOfBirth = document.getElementById("dateOfBirth");
@@ -531,6 +532,7 @@ generateReportButton.addEventListener("click", async () => {
 
     // Collect the information from the form.
     const reportData = {
+        practice_location: practiceLocation.value,
         patient_name: patientName.value.trim(),
         date_of_birth: dateOfBirth.value,
         examination_date: examinationDate.value,
@@ -538,6 +540,13 @@ generateReportButton.addEventListener("click", async () => {
     };
 
     // Validate the required information.
+
+    if (!reportData.practice_location) {
+        reportStatus.textContent =
+            "Παρακαλώ επιλέξτε οδοντιατρείο.";
+    return;
+    }
+    
     if (!reportData.patient_name) {
         reportStatus.textContent =
             "Παρακαλώ συμπληρώστε το ονοματεπώνυμο του ασθενούς.";
